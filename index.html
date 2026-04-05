@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulário de Cadastro</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .form-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-header h2 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .form-group {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-group input.error,
+        .form-group select.error {
+            border-color: #e74c3c;
+            background: #fdf2f2;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+            animation: shake 0.3s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #666;
+            font-size: 18px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            cursor: pointer;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            font-size: 14px;
+            color: #555;
+            cursor: pointer;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-submit.loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .btn-submit.loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            margin-left: -10px;
+            margin-top: -10px;
+            border: 2px solid transparent;
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #56ab2f, #022b1c);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 480px) {
+            .form-container {
+                padding: 30px 25px;
+                margin: 10px;
+            }
+            
+            .form-header h2 {
+                font-size: 24px;
+            }
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding-right: 45px; /* espaço pro olho */
+        }
+
+        .input-wrapper .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <div class="form-header">
+            <h2><i class="fas fa-user-plus"></i> Cadastro</h2>
+            <p>Crie sua conta gratuitamente</p>
+        </div>
+
+        <form id="cadastroForm">
+            <div class="form-group">
+                <label for="nome"><i class="fas fa-user"></i> Nome Completo</label>
+                <input type="text" id="nome" name="nome" required>
+                <div class="error-message" id="error-nome"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="email"><i class="fas fa-envelope"></i> Email</label>
+                <input type="email" id="email" name="email" required>
+                <div class="error-message" id="error-email"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="telefone"><i class="fas fa-phone"></i> Telefone</label>
+                <input type="tel" id="telefone" name="telefone" required>
+                <div class="error-message" id="error-telefone"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="dataNascimento"><i class="fas fa-calendar"></i> Data de Nascimento</label>
+                <input type="date" id="dataNascimento" name="dataNascimento" required>
+                <div class="error-message" id="error-dataNascimento"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="senha"><i class="fas fa-lock"></i> Senha</label>
+                <div class="input-wrapper">
+                    <input type="password" id="senha" name="senha" required>
+                    <i class="fas fa-eye password-toggle" id="toggleSenha"></i>
+                </div>
+                <div class="error-message" id="error-senha"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmarSenha"><i class="fas fa-lock"></i> Confirmar Senha</label>
+                <div class="input-wrapper">
+                    <input type="password" id="confirmarSenha" name="confirmarSenha" required>
+                    <i class="fas fa-eye password-toggle" id="toggleConfirmarSenha"></i>
+                </div>
+                <div class="error-message" id="error-confirmarSenha"></div>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="termos" name="termos" required>
+                <label for="termos">
+                    <strong>Aceito os </strong><a href="#" style="color: #667eea;">Termos de Uso</a> e <a href="#" style="color: #667eea;">Política de Privacidade</a>
+                </label>
+            </div>
+
+            <button type="submit" class="btn-submit" id="btnSubmit">
+                <span id="btnText">Criar Conta</span>
+            </button>
+
+            <div class="success-message" id="successMessage">
+                <i class="fas fa-check-circle" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>
+                Cadastro realizado com sucesso! 🎉
+            </div>
+        </form>
+    </div>
+
+    <script>
+        class FormularioCadastro {
+            constructor() {
+                this.form = document.getElementById('cadastroForm');
+                this.btnSubmit = document.getElementById('btnSubmit');
+                this.successMessage = document.getElementById('successMessage');
+                
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.maskTelefone();
+            }
+
+            setupEventListeners() {
+                
+                document.getElementById('toggleSenha').addEventListener('click', () => {
+                    this.togglePassword('senha');
+                });
+
+                document.getElementById('toggleConfirmarSenha').addEventListener('click', () => {
+                    this.togglePassword('confirmarSenha');
+                });
+
+                ['nome', 'email', 'telefone', 'dataNascimento', 'senha', 'confirmarSenha'].forEach(field => {
+                    document.getElementById(field).addEventListener('blur', () => {
+                        this.validateField(field);
+                    });
+                });
+
+                
+                this.form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleSubmit();
+                });
+            }
+
+            togglePassword(fieldId) {
+                const field = document.getElementById(fieldId);
+                const toggle = document.getElementById(`toggle${fieldId.charAt(0).toUpperCase() + fieldId.slice(1)}Senha`);
+                
+                if (field.type === 'password') {
+                    field.type = 'text';
+                    toggle.classList.remove('fa-eye');
+                    toggle.classList.add('fa-eye-slash');
+                } else {
+                    field.type = 'password';
+                    toggle.classList.remove('fa-eye-slash');
+                    toggle.classList.add('fa-eye');
+                }
+            }
+
+            maskTelefone() {
+                const telefone = document.getElementById('telefone');
+                telefone.addEventListener('input', (e) => {
+                    let value = e.target.value.replace(/\D/g, '');
+                    value = value.replace(/(\d{2})(\d)/, '($1) $2');
+                    value = value.replace(/(\d{5})(\d)/, '$1-$2');
+                    e.target.value = value.slice(0, 15);
+                });
+            }
+
+            validateField(field) {
+                const value = document.getElementById(field).value;
+                const errorElement = document.getElementById(`error-${field}`);
+                let isValid = true;
+                let errorMsg = '';
+
+                switch(field) {
+                    case 'nome':
+                        if (value.length < 3) {
+                            errorMsg = 'Nome deve ter pelo menos 3 caracteres';
+                            isValid = false;
+                        }
+                        break;
+
+                    case 'email':
+                        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                        if (!emailRegex.test(value)) {
+                            errorMsg = 'Email inválido';
+                            isValid = false;
+                        }
+                        break;
+
+                    case 'telefone':
+                        if (value.replace(/\D/g, '').length < 11) {
+                            errorMsg = 'Telefone inválido (11 dígitos)';
+                            isValid = false;
+                        }
+                        break;
+
+                    case 'dataNascimento':
+                        const hoje = new Date();
+                        const nascimento = new Date(value);
+                        const idade = hoje.getFullYear() - nascimento.getFullYear();
+                        if (idade < 18) {
+                            errorMsg = 'Deve ser maior de 18 anos';
+                            isValid = false;
+                        }
+                        break;
+
+                    case 'senha':
+                        if (value.length < 8) {
+                            errorMsg = 'Senha deve ter pelo menos 8 caracteres';
+                            isValid = false;
+                        }
+                        break;
+
+                    case 'confirmarSenha':
+                        const senha = document.getElementById('senha').value;
+                        if (value !== senha) {
+                            errorMsg = 'Senhas não coincidem';
+                            isValid = false;
+                        }
+                        break;
+                }
+
+                if (isValid) {
+                    this.removeError(field);
+                } else {
+                    this.showError(field, errorMsg);
+                }
+            }
+
+            showError(field, message) {
+                const input = document.getElementById(field);
+                const errorElement = document.getElementById(`error-${field}`);
+                
+                input.classList.add('error');
+                errorElement.textContent = message;
+                errorElement.classList.add('show');
+            }
+
+            removeError(field) {
+                const input = document.getElementById(field);
+                const errorElement = document.getElementById(`error-${field}`);
+                
+                input.classList.remove('error');
+                errorElement.classList.remove('show');
+            }
+
+            async handleSubmit() {
+                
+                let isValid = true;
+                ['nome', 'email', 'telefone', 'dataNascimento', 'senha', 'confirmarSenha'].forEach(field => {
+                    if (!document.getElementById(field).value) {
+                        this.showError(field, 'Campo obrigatório');
+                        isValid = false;
+                    } else {
+                        this.validateField(field);
+                    }
+                });
+
+                if (!document.getElementById('termos').checked) {
+                    alert('Você deve aceitar os termos de uso');
+                    isValid = false;
+                }
+
+                if (!isValid) return;
+
+                
+                this.btnSubmit.classList.add('loading');
+                this.btnSubmit.querySelector('#btnText').style.display = 'none';
+
+                setTimeout(() => {
+                    this.btnSubmit.classList.remove('loading');
+                    this.btnSubmit.querySelector('#btnText').style.display = 'block';
+                    
+                    
+                    this.successMessage.classList.add('show');
+                    
+                   
+                    this.successMessage.scrollIntoView({ behavior: 'smooth' });
+                    
+                   
+                    this.form.reset();
+                }, 2000);
+            }
+        }
+
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            new FormularioCadastro();
+        });
+    </script>
+</body>
+</html>
